@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <!--
+    SUNNY Sakura layout (1920x1080).
+    Object ids such as window-box, input-field, clock-label and unlock-button
+    are looked up by GTKLock, so keep them as they are.
+  -->
+  <object class="GtkBox" id="window-box">
+    <property name="name">window-box</property>
+    <property name="orientation">vertical</property>
+    <property name="halign">fill</property>
+    <property name="valign">fill</property>
+
+    <!-- ============ TOP CENTRE: mark, clock, date ============ -->
+    <child>
+      <object class="GtkBox" id="top-box">
+        <property name="name">top-box</property>
+        <property name="orientation">vertical</property>
+        <property name="halign">center</property>
+        <property name="valign">start</property>
+        <property name="height-request">330</property>
+        <child>
+          <object class="GtkLabel" id="sakura-mark">
+            <property name="name">sakura-mark</property>
+            <property name="label">S U N N Y</property>
+            <property name="halign">center</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="info-box">
+            <property name="name">info-box</property>
+            <property name="orientation">vertical</property>
+            <property name="halign">center</property>
+            <child>
+              <object class="GtkBox" id="time-box">
+                <property name="name">time-box</property>
+                <property name="orientation">vertical</property>
+                <property name="halign">center</property>
+                <child>
+                  <object class="GtkLabel" id="clock-label">
+                    <property name="name">clock-label</property>
+                    <property name="halign">center</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="date-label">
+                    <property name="name">date-label</property>
+                    <property name="halign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+
+    <!-- ============ RIGHT CENTRE: password ============ -->
+    <child>
+      <object class="GtkBox" id="center-box">
+        <property name="name">center-box</property>
+        <property name="orientation">vertical</property>
+        <property name="valign">center</property>
+        <property name="vexpand">1</property>
+        <child>
+          <object class="GtkRevealer" id="body-revealer">
+            <property name="name">body-revealer</property>
+            <property name="transition-type">crossfade</property>
+            <property name="transition-duration">300</property>
+            <property name="reveal-child">0</property>
+            <!-- To centre the password instead: halign=center, margin-right=0 -->
+            <property name="halign">end</property>
+            <property name="valign">center</property>
+            <property name="margin-right">150</property>
+            <property name="margin-top">64</property>
+            <child>
+              <object class="GtkGrid" id="body-grid">
+                <property name="name">body-grid</property>
+                <property name="halign">center</property>
+
+                <child>
+                  <object class="GtkBox" id="entry-wrap">
+                    <property name="name">entry-wrap</property>
+                    <property name="orientation">vertical</property>
+                    <property name="halign">center</property>
+                    <!--
+                      Invisible switch that flips on every keystroke. style.css
+                      uses it to restart the jump/ripple animation. It must stay
+                      BEFORE input-field.
+                    -->
+                    <child>
+                      <object class="GtkToggleButton" id="type-pulse">
+                        <property name="name">type-pulse</property>
+                        <property name="can-focus">0</property>
+                        <property name="halign">center</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkEntry" id="input-field">
+                        <property name="name">input-field</property>
+                        <property name="width-request">400</property>
+                        <property name="visibility">0</property>
+                        <property name="invisible-char">●</property>
+                        <property name="xalign">0.5</property>
+                        <property name="input-purpose">password</property>
+                        <property name="caps-lock-warning">0</property>
+                        <property name="secondary-icon-name">view-reveal-symbolic</property>
+                        <signal name="icon-release" handler="window_pw_toggle_vis" />
+                        <signal name="activate" handler="window_pw_check" />
+                        <signal name="changed" handler="gtk_button_clicked" object="type-pulse" swapped="yes" />
+                      </object>
+                    </child>
+                  </object>
+                  <packing>
+                    <property name="left-attach">0</property>
+                    <property name="top-attach">0</property>
+                  </packing>
+                </child>
+
+                <child>
+                  <object class="GtkRevealer" id="message-revealer">
+                    <property name="name">message-revealer</property>
+                    <property name="transition-type">none</property>
+                    <property name="no-show-all">1</property>
+                    <child>
+                      <object class="GtkScrolledWindow" id="message-scrolled-window">
+                        <property name="name">message-scrolled-window</property>
+                        <property name="hscrollbar-policy">never</property>
+                        <property name="max-content-height">140</property>
+                        <property name="propagate-natural-height">1</property>
+                        <child>
+                          <object class="GtkViewport">
+                            <child>
+                              <object class="GtkBox" id="message-box">
+                                <property name="name">message-box</property>
+                                <property name="orientation">vertical</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                  <packing>
+                    <property name="left-attach">0</property>
+                    <property name="top-attach">1</property>
+                  </packing>
+                </child>
+
+                <child>
+                  <object class="GtkBox" id="actions-box">
+                    <property name="name">actions-box</property>
+                    <property name="orientation">vertical</property>
+                    <property name="halign">center</property>
+                    <child>
+                      <object class="GtkButton" id="unlock-button">
+                        <property name="name">unlock-button</property>
+                        <property name="label">◆  u n l o c k  ◆</property>
+                        <property name="halign">center</property>
+                        <signal name="clicked" handler="window_pw_check" />
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="warning-label">
+                        <property name="name">warning-label</property>
+                        <property name="halign">center</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="error-label">
+                        <property name="name">error-label</property>
+                        <property name="halign">center</property>
+                      </object>
+                    </child>
+                  </object>
+                  <packing>
+                    <property name="left-attach">0</property>
+                    <property name="top-attach">2</property>
+                  </packing>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+
+    <!-- Same height as top-box, so the password sits at true vertical centre.
+         The playerctl module draws its own widget over this area. -->
+    <child>
+      <object class="GtkBox" id="bottom-spacer">
+        <property name="name">bottom-spacer</property>
+        <property name="height-request">330</property>
+      </object>
+    </child>
+  </object>
+</interface>

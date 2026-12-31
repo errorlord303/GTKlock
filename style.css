@@ -1,0 +1,405 @@
+/* SUNNY Sakura, GTKLock (GTK 3)
+ *
+ * Deep plum  #211722    Mauve  #392536    Dusty rose #B96F96
+ * Sakura     #F19ABD    Blush  #FFD8E8    Pearl      #FFF0F6
+ *
+ * Sections: base, background, clock, password, messages, player, animations.
+ * url() paths are relative to this file.
+ */
+
+@define-color plum   #211722;
+@define-color mauve  #392536;
+@define-color rose   #B96F96;
+@define-color sakura #F19ABD;
+@define-color blush  #FFD8E8;
+@define-color pearl  #FFF0F6;
+
+/* ---------------- base ---------------- */
+
+* {
+    font-family: "JetBrains Mono", "Noto Sans Mono", monospace;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+    outline-style: none;
+}
+
+window {
+    background-color: @plum;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    color: @pearl;
+}
+
+/* ---------------- background: fog and double frame ---------------- */
+
+#window-box {
+    background-image: url("assets/overlay.png");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+/* ---------------- top centre ---------------- */
+
+#top-box { padding-top: 64px; }
+
+#sakura-mark {
+    color: @pearl;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    padding: 6px 140px;
+    background-image: url("assets/ornament.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    text-shadow: 0 0 10px @sakura, 0 0 20px alpha(@sakura, 0.6);
+}
+
+#clock-label,
+window.focused:not(.hidden) #clock-label {
+    color: @sakura;
+    font-size: 144px;
+    font-weight: 800;
+    letter-spacing: 0;
+    margin-top: -4px;
+    margin-bottom: -12px;
+    animation: sakura-clock-glow 4s steps(10) infinite;
+}
+
+#date-label,
+window.focused:not(.hidden) #date-label {
+    color: @pearl;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    padding: 6px 26px;
+    border: 1px solid alpha(@blush, 0.55);
+    border-radius: 999px;
+    background-image: linear-gradient(to right,
+        alpha(@rose, 0.45), alpha(@mauve, 0.40), alpha(@rose, 0.45));
+    box-shadow: 0 0 14px alpha(@sakura, 0.28);
+    text-shadow: 0 1px 4px alpha(@plum, 0.9);
+}
+
+/* ---------------- password ---------------- */
+
+/* Invisible animation switch; see layout.ui. */
+#type-pulse {
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    opacity: 0;
+}
+
+#input-field {
+    min-height: 62px;
+    /* Side and top/bottom room so the jump and ripple are never clipped. */
+    margin: 16px 28px;
+    padding: 0 16px 0 44px;
+    font-size: 15px;
+    letter-spacing: 7px;
+    color: @pearl;
+    caret-color: @pearl;
+    border: 2px solid @sakura;
+    border-radius: 999px;
+    background-color: alpha(@plum, 0.28);
+    /* A ring, drawn at size 0 until a keystroke sends it outwards. */
+    background-image: radial-gradient(ellipse at center,
+        alpha(@sakura, 0.0) 0%,
+        alpha(@sakura, 0.0) 16%,
+        alpha(@sakura, 0.60) 28%,
+        alpha(@pearl, 0.70) 34%,
+        alpha(@rose, 0.0) 47%,
+        alpha(@rose, 0.0) 100%);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 0% 0%;
+    box-shadow: 0 0 16px alpha(@sakura, 0.45),
+                inset 0 0 14px alpha(@sakura, 0.20);
+    transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+#input-field image { color: @blush; }
+#input-field image:hover { color: @pearl; -gtk-icon-shadow: 0 0 8px @sakura; }
+
+#input-field selection {
+    background-color: @sakura;
+    color: @plum;
+}
+
+/* Jump + ripple. The two identical animations alternate on each keystroke,
+   which is what makes GTK restart them. */
+#type-pulse:checked ~ #input-field {
+    animation-name: sakura-breathe, sakura-jump-a;
+    animation-duration: 3.2s, 480ms;
+    animation-timing-function: steps(10), ease-out;
+    animation-iteration-count: infinite, 1;
+}
+
+#type-pulse:not(:checked) ~ #input-field {
+    animation-name: sakura-breathe, sakura-jump-b;
+    animation-duration: 3.2s, 480ms;
+    animation-timing-function: steps(10), ease-out;
+    animation-iteration-count: infinite, 1;
+}
+
+/* While PAM is checking the password. */
+#type-pulse ~ #input-field:disabled {
+    color: @blush;
+    animation-name: sakura-checking;
+    animation-duration: 700ms;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+#unlock-button {
+    background-image: none;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    box-shadow: none;
+    min-height: 0;
+    padding: 4px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 220ms ease;
+}
+
+#unlock-button label {
+    color: @blush;
+    text-shadow: 0 0 9px alpha(@sakura, 0.9), 0 1px 3px @plum;
+}
+
+#unlock-button:hover {
+    background-color: alpha(@rose, 0.35);
+    border-color: alpha(@blush, 0.65);
+    box-shadow: 0 0 14px alpha(@sakura, 0.45);
+}
+
+#unlock-button:active { background-color: alpha(@sakura, 0.5); }
+#unlock-button:hover label { color: @pearl; }
+
+#warning-label,
+#error-label {
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 6px;
+    text-shadow: 0 1px 4px @plum, 0 0 10px @plum;
+}
+
+#warning-label { color: @blush; }
+#error-label   { color: @sakura; }
+
+/* ---------------- PAM messages ---------------- */
+
+#message-scrolled-window,
+#message-scrolled-window viewport,
+#message-box {
+    background: none;
+    border: none;
+}
+
+#message-box infobar > revealer > box {
+    background: alpha(@mauve, 0.85);
+    border: 1px solid alpha(@sakura, 0.6);
+    border-radius: 14px;
+    margin: 0 28px 8px 28px;
+}
+
+#message-box infobar label { color: @pearl; font-size: 12px; }
+
+/* ---------------- player (gtklock-playerctl-module) ---------------- */
+
+/* The margin also leaves room for the glow inside the module's revealer. */
+#playerctl-box {
+    margin: 30px 40px 46px 40px;
+    padding: 16px 20px 16px 18px;
+    border: 1px solid alpha(@sakura, 0.85);
+    border-radius: 26px;
+    background-color: alpha(@mauve, 0.36);
+    background-image:
+        url("assets/frost.png"),
+        linear-gradient(135deg,
+            alpha(@pearl, 0.20) 0%,
+            alpha(@sakura, 0.14) 30%,
+            alpha(@mauve, 0.10) 62%,
+            alpha(@rose, 0.30) 100%);
+    background-repeat: repeat, no-repeat;
+    box-shadow: 0 0 22px alpha(@sakura, 0.45),
+                0 10px 24px alpha(@plum, 0.45),
+                inset 0 1px 0 alpha(@pearl, 0.35),
+                inset 0 0 18px alpha(@blush, 0.10);
+}
+
+#album-art {
+    color: @pearl;
+    padding: 4px;
+    border: 1px solid alpha(@blush, 0.75);
+    border-radius: 10px;
+    background-image: linear-gradient(135deg, @sakura, @rose 55%, @mauve);
+    box-shadow: 0 0 12px alpha(@sakura, 0.5);
+}
+
+/* Title / artist / album column */
+#playerctl-box > box { min-width: 270px; }
+
+#title-label {
+    color: @pearl;
+    font-size: 17px;
+    min-height: 26px;
+    text-shadow: 0 0 10px alpha(@sakura, 0.6);
+}
+
+#artist-label {
+    color: @blush;
+    font-size: 14px;
+    min-height: 22px;
+}
+
+#album-label {
+    color: @sakura;
+    font-size: 12px;
+    min-height: 20px;
+}
+
+/* The module adds album before artist; swap them to title / artist / album.
+   The offsets are the two min-heights above. */
+#album-label:not(:last-child) {
+    margin-top: 22px;
+    margin-bottom: -22px;
+}
+
+#album-label + #artist-label {
+    margin-top: -20px;
+    margin-bottom: 20px;
+}
+
+#previous-button,
+#play-pause-button,
+#next-button {
+    min-width: 46px;
+    min-height: 46px;
+    margin: 0 4px;
+    padding: 0;
+    border: 1px solid alpha(@sakura, 0.45);
+    border-radius: 999px;
+    background-image: none;
+    background-color: alpha(@rose, 0.20);
+    color: @blush;
+    box-shadow: none;
+    transition: all 180ms ease;
+}
+
+#play-pause-button {
+    color: @plum;
+    border-color: @pearl;
+    background-image: linear-gradient(135deg, @pearl, @blush 30%, @sakura 75%, @rose);
+    animation: sakura-play-glow 2.6s steps(10) infinite;
+}
+
+#previous-button:hover,
+#next-button:hover {
+    background-color: alpha(@sakura, 0.55);
+    color: @pearl;
+    box-shadow: 0 0 14px alpha(@sakura, 0.7);
+}
+
+#play-pause-button:hover { border-color: @sakura; -gtk-icon-shadow: 0 0 6px @pearl; }
+
+#previous-button:active,
+#play-pause-button:active,
+#next-button:active { background-image: none; background-color: @rose; color: @pearl; }
+
+#previous-button:disabled,
+#next-button:disabled { opacity: 0.4; }
+
+/* ---------------- animations ----------------
+ * The endless glows use steps() on purpose. GTK 3 redraws them in software,
+ * and smooth easing kept a CPU core almost fully busy in testing. Only the
+ * short keystroke animation runs at full frame rate.
+ */
+
+@keyframes sakura-clock-glow {
+    0% {
+        text-shadow: 0 0 10px alpha(@sakura, 0.55),
+                     0 0 26px alpha(@rose, 0.45),
+                     0 4px 14px alpha(@plum, 0.75);
+    }
+    100% {
+        text-shadow: 0 0 10px alpha(@sakura, 0.55),
+                     0 0 26px alpha(@rose, 0.45),
+                     0 4px 14px alpha(@plum, 0.75);
+    }
+    50% {
+        text-shadow: 0 0 16px alpha(@blush, 0.80),
+                     0 0 42px alpha(@sakura, 0.75),
+                     0 4px 14px alpha(@plum, 0.75);
+    }
+}
+
+@keyframes sakura-breathe {
+    0% {
+        border-color: @sakura;
+        box-shadow: 0 0 12px alpha(@sakura, 0.40),
+                    inset 0 0 12px alpha(@sakura, 0.16);
+    }
+    100% {
+        border-color: @sakura;
+        box-shadow: 0 0 12px alpha(@sakura, 0.40),
+                    inset 0 0 12px alpha(@sakura, 0.16);
+    }
+    50% {
+        border-color: @blush;
+        box-shadow: 0 0 24px alpha(@sakura, 0.75),
+                    inset 0 0 18px alpha(@sakura, 0.30);
+    }
+}
+
+/* margin-top + margin-bottom is always 32px, so nothing else shifts. */
+@keyframes sakura-jump-a {
+    0% {
+        margin-top: 16px; margin-bottom: 16px;
+        background-size: 10% 40%;
+        box-shadow: 0 0 0 0 alpha(@sakura, 0.95), 0 0 16px alpha(@sakura, 0.6);
+    }
+    30% { margin-top: 5px; margin-bottom: 27px; }
+    55% { margin-top: 20px; margin-bottom: 12px; background-size: 180% 260%; }
+    78% { margin-top: 13px; margin-bottom: 19px; }
+    100% {
+        margin-top: 16px; margin-bottom: 16px;
+        background-size: 560% 760%;
+        box-shadow: 0 0 0 18px alpha(@sakura, 0.0), 0 0 16px alpha(@sakura, 0.45);
+    }
+}
+
+@keyframes sakura-jump-b {
+    0% {
+        margin-top: 16px; margin-bottom: 16px;
+        background-size: 10% 40%;
+        box-shadow: 0 0 0 0 alpha(@sakura, 0.95), 0 0 16px alpha(@sakura, 0.6);
+    }
+    30% { margin-top: 5px; margin-bottom: 27px; }
+    55% { margin-top: 20px; margin-bottom: 12px; background-size: 180% 260%; }
+    78% { margin-top: 13px; margin-bottom: 19px; }
+    100% {
+        margin-top: 16px; margin-bottom: 16px;
+        background-size: 560% 760%;
+        box-shadow: 0 0 0 18px alpha(@sakura, 0.0), 0 0 16px alpha(@sakura, 0.45);
+    }
+}
+
+@keyframes sakura-checking {
+    0% { border-color: @rose;  box-shadow: 0 0 8px alpha(@sakura, 0.3); }
+    100% { border-color: @rose;  box-shadow: 0 0 8px alpha(@sakura, 0.3); }
+    50%      { border-color: @pearl; box-shadow: 0 0 26px alpha(@sakura, 0.9); }
+}
+
+@keyframes sakura-play-glow {
+    0% { box-shadow: 0 0 8px alpha(@sakura, 0.45); }
+    100% { box-shadow: 0 0 8px alpha(@sakura, 0.45); }
+    50%      { box-shadow: 0 0 20px alpha(@sakura, 0.95); }
+}
